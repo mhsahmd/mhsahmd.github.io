@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta property="og:title" content="The Wedding of Jannah & Arifin">
-    <meta property="og:description" content="Undangan Pernikahan Jannah & Arifin">
-    <title>Undangan Pernikahan - Jannah & Arifin</title>
+    <meta property="og:title" content="The Wedding of Faridhotul & Arfin">
+    <meta property="og:description" content="Undangan Pernikahan Faridhotul Jannah & Arfin Fatah Firman">
+    <title>Undangan Pernikahan - Faridhotul & Arfin</title>
     
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,13 +18,13 @@
 
     <style>
         :root {
-            --primary: #8B5E3C;
-            --primary-light: #A67B5B;
-            --accent: #C9A87C;
-            --bg-color: #FDF8F4;
+            --primary: #66745f;
+            --primary-light: #87977d;
+            --accent: #c4a982;
+            --bg-color: #f5f2eb;
             --card-bg: #FFFFFF;
-            --text-main: #3D2B1F;
-            --text-light: #6D5B4F;
+            --text-main: #384135;
+            --text-light: #687064;
         }
 
         * {
@@ -74,7 +74,7 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            background: linear-gradient(rgba(253, 248, 244, 0.9), rgba(253, 248, 244, 0.9)), url('https://images.unsplash.com/photo-1519741497674-611481863552?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80') center/cover;
+            background: linear-gradient(rgba(245, 242, 235, 0.82), rgba(245, 242, 235, 0.92)), url('../asset/foto%20pengantin/1.jpeg') center/cover;
             padding: 2rem;
             position: relative;
             z-index: 10;
@@ -408,8 +408,8 @@
 
         .gallery-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
+            grid-template-columns: 1fr;
+            gap: 18px;
             margin: 1.5rem 0;
         }
 
@@ -417,7 +417,7 @@
             position: relative;
             border-radius: 16px;
             overflow: hidden;
-            aspect-ratio: 1 / 1;
+            aspect-ratio: 4 / 5;
             cursor: pointer;
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
             border: 2px solid rgba(201, 168, 124, 0.35);
@@ -478,6 +478,47 @@
             color: var(--text-light);
             margin-top: 10px;
             opacity: 0.85;
+        }
+
+        .map-frame {
+            width: 100%;
+            height: 260px;
+            border: 0;
+            border-radius: 16px;
+            margin-top: 18px;
+            box-shadow: 0 8px 24px rgba(56, 65, 53, 0.12);
+        }
+
+        .attendance-options {
+            display: grid;
+            gap: 10px;
+        }
+
+        .attendance-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 12px;
+            border: 1px solid #ddd8cb;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .attendance-option input {
+            accent-color: var(--primary);
+        }
+
+        .note-card {
+            background: #e8eee5;
+            border: 1px solid rgba(102, 116, 95, 0.25);
+            border-radius: 18px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            color: var(--text-main);
+        }
+
+        .note-card h3 {
+            margin-bottom: 0.75rem;
         }
 
         /* Lightbox Modal */
@@ -828,9 +869,9 @@
     </style>
 </head>
 <body>
-    <!-- Background Music (Optional, replace src with actual wedding music) -->
-    <audio id="bg-music" loop>
-        <source src="https://www.bensound.com/bensound-music/bensound-acousticbreeze.mp3" type="audio/mpeg">
+    <!-- Musik lokal dari asset/musik -->
+    <audio id="bg-music" preload="auto" loop>
+        <source src="../asset/musik/Wedding%20Nasheed%20-%20Muhammad%20Al%20Muqit.mp3" type="audio/mpeg">
     </audio>
 
     <button id="music-toggle" class="music-btn paused" onclick="toggleMusic()">
@@ -843,7 +884,7 @@
         <section class="cover-section" id="cover">
             <h2 class="bismillah script-font">Bismillahirrahmanirrahim</h2>
             <p class="the-wedding">The Wedding Of</p>
-            <h1 class="couple-names script-font">Jannah & Arifin</h1>
+            <h1 class="couple-names script-font">Faridhotul & Arfin</h1>
             <p class="date">01 Januari 2027</p>
             
             <div class="guest-info">
@@ -888,10 +929,10 @@
                         <i class="far fa-calendar-alt"></i> Jumat, 01 Januari 2027
                     </div>
                     <div class="event-detail">
-                        <i class="far fa-clock"></i> 08:00 WIB
+                        <i class="far fa-clock"></i> 09:00 WIB
                     </div>
                     <div class="event-detail">
-                        <i class="fas fa-map-marker-alt"></i> Function Room, Apartemen Casablanca, Jakarta Selatan
+                        <i class="fas fa-map-marker-alt"></i> Masjid Jami Bintaro Jaya Sektor 1, Jakarta Selatan
                     </div>
                 </div>
 
@@ -901,13 +942,14 @@
                         <i class="far fa-calendar-alt"></i> Jumat, 01 Januari 2027
                     </div>
                     <div class="event-detail">
-                        <i class="far fa-clock"></i> 10:00 - 12:00 WIB
+                        <i class="far fa-clock"></i> 09:00 WIB - selesai
                     </div>
                     <div class="event-detail">
-                        <i class="fas fa-map-marker-alt"></i> Function Room, Apartemen Casablanca,<br>
+                        <i class="fas fa-map-marker-alt"></i> Masjid Jami Bintaro Jaya Sektor 1,<br>
                         Jakarta Selatan.
                     </div>
-                    <a href="https://maps.app.goo.gl/3Tj6WXFo8gRek3WeA" target="_blank" class="btn btn-outline" style="margin-top: 15px;">
+                    <iframe class="map-frame" src="https://www.google.com/maps?q=Masjid+Jami+Bintaro+Jaya+Sektor+1,+Jl.+Bintaro+Utama+I+No.1,+Jakarta+Selatan&output=embed" loading="lazy" allowfullscreen title="Peta lokasi pernikahan"></iframe>
+                    <a href="https://maps.app.goo.gl/VmeuYABUv3QmYn1H9?g_st=aw" target="_blank" rel="noopener" class="btn btn-outline" style="margin-top: 15px;">
                         <i class="fas fa-map"></i> Buka Google Maps
                     </a>
                 </div>
@@ -970,45 +1012,38 @@
                     <p class="gallery-subtitle">Kisah kasih kami dalam potret kebahagiaan menyambut hari istimewa</p>
                 </div>
 
-                <!-- Grid Foto Prewedding (Ganti URL foto di atribut src di bawah dengan foto Anda) -->
+                <!-- Foto tersusun vertikal sesuai album di asset/foto pengantin -->
                 <div class="gallery-grid">
                     <div class="gallery-item" onclick="openLightbox(0)">
-                        <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Foto Prewedding 1" loading="lazy">
+                        <img src="../asset/foto%20pengantin/1.jpeg" alt="Foto pengantin 1" loading="lazy">
                         <div class="gallery-overlay">
                             <i class="fas fa-search-plus"></i>
                             <span>Lihat Foto</span>
                         </div>
                     </div>
                     <div class="gallery-item" onclick="openLightbox(1)">
-                        <img src="https://images.unsplash.com/photo-1519741497674-611481863552?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Foto Prewedding 2" loading="lazy">
+                        <img src="../asset/foto%20pengantin/2.jpeg" alt="Foto pengantin 2" loading="lazy">
                         <div class="gallery-overlay">
                             <i class="fas fa-search-plus"></i>
                             <span>Lihat Foto</span>
                         </div>
                     </div>
                     <div class="gallery-item" onclick="openLightbox(2)">
-                        <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Foto Prewedding 3" loading="lazy">
+                        <img src="../asset/foto%20pengantin/3.jpeg" alt="Foto pengantin 3" loading="lazy">
                         <div class="gallery-overlay">
                             <i class="fas fa-search-plus"></i>
                             <span>Lihat Foto</span>
                         </div>
                     </div>
                     <div class="gallery-item" onclick="openLightbox(3)">
-                        <img src="https://images.unsplash.com/photo-1606800052052-a08af7148866?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Foto Prewedding 4" loading="lazy">
+                        <img src="../asset/foto%20pengantin/4.jpeg" alt="Foto pengantin 4" loading="lazy">
                         <div class="gallery-overlay">
                             <i class="fas fa-search-plus"></i>
                             <span>Lihat Foto</span>
                         </div>
                     </div>
                     <div class="gallery-item" onclick="openLightbox(4)">
-                        <img src="https://images.unsplash.com/photo-1532712938310-34cb3982ef74?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Foto Prewedding 5" loading="lazy">
-                        <div class="gallery-overlay">
-                            <i class="fas fa-search-plus"></i>
-                            <span>Lihat Foto</span>
-                        </div>
-                    </div>
-                    <div class="gallery-item" onclick="openLightbox(5)">
-                        <img src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Foto Prewedding 6" loading="lazy">
+                        <img src="../asset/foto%20pengantin/5.jpeg" alt="Foto pengantin 5" loading="lazy">
                         <div class="gallery-overlay">
                             <i class="fas fa-search-plus"></i>
                             <span>Lihat Foto</span>
@@ -1052,6 +1087,19 @@
                             <label for="wishText"><i class="far fa-comment-dots" style="color: var(--accent);"></i> Ucapan & Doa Restu</label>
                             <textarea id="wishText" class="form-control" rows="4" placeholder="Tuliskan ucapan dan doa terbaik Anda..." required></textarea>
                         </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-calendar-check" style="color: var(--accent);"></i> Konfirmasi kehadiran</label>
+                            <div class="attendance-options">
+                                <label class="attendance-option">
+                                    <input type="radio" name="attendance" value="InsyaAllah Hadir" required>
+                                    <span>InsyaAllah Hadir</span>
+                                </label>
+                                <label class="attendance-option">
+                                    <input type="radio" name="attendance" value="Maaf Tidak Hadir">
+                                    <span>Maaf Tidak Hadir</span>
+                                </label>
+                            </div>
+                        </div>
                         <button type="submit" class="btn" id="btn-submit-wish" style="width: 100%;">
                             <i class="fas fa-paper-plane"></i> Kirimkan Ucapan & Doa
                         </button>
@@ -1081,12 +1129,21 @@
                 </div>
             </section>
 
-            <!-- Section 6: Footer -->
+            <section class="note-section fade-in">
+                <div class="note-card">
+                    <h3 class="script-font" style="font-size: 2.4rem;">Note</h3>
+                    <p><strong>Dresscode sopan</strong></p>
+                    <p>Abaya / gamis / koko</p>
+                    <p>Warna Hitam / putih</p>
+                </div>
+            </section>
+
+            <!-- Footer -->
             <footer class="footer fade-in">
                 <p>Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu.</p>
                 <p>Wassalamu'alaikum Wr. Wb.</p>
-                <h2 class="script-font">Jannah & Arifin</h2>
-                <p style="font-size: 1.2rem; margin: 15px 0;">#JannahArifin</p>
+                <h2 class="script-font">Faridhotul & Arfin</h2>
+                <p style="font-size: 1.2rem; margin: 15px 0;">#FaridhotulArfin</p>
                 <p style="font-size: 0.8rem; margin: 0; opacity: 0.7;">&copy; 2026 All rights reserved.</p>
             </footer>
         </div>
@@ -1095,7 +1152,8 @@
     <script>
         // Configuration
         const API_URL = 'https://script.google.com/macros/s/AKfycbzOaN2lNR_Qi6KXYpH-8O0TgER9iU0rWzClSFkh1LLmfrp535mI8ONPJWQ5yvxKxqXu/exec'; // GANTI DENGAN URL WEB APP GAS
-        const WEDDING_DATE = new Date('Jan 01, 2027 08:00:00').getTime();
+        const WEDDING_DATE = new Date('Jan 01, 2027 09:00:00').getTime();
+        let musicPlaying = false;
         
         let currentGuest = null;
         let qrCodeObj = null;
@@ -1207,26 +1265,33 @@
             document.getElementById('main-content').style.display = 'block';
             window.scrollTo(0, 0);
             
-            // Attempt to play music
-            const music = document.getElementById('bg-music');
+            // Memulai musik dari gesture klik pengguna agar autoplay diizinkan browser.
             const musicBtn = document.getElementById('music-toggle');
-            music.play().then(() => {
-                musicBtn.classList.remove('paused');
-            }).catch(e => {
-                console.log('Autoplay prevented', e);
-            });
+            startMusic();
+            musicBtn.classList.remove('paused');
         }
 
         function toggleMusic() {
             const music = document.getElementById('bg-music');
             const btn = document.getElementById('music-toggle');
             if (music.paused) {
-                music.play();
+                startMusic();
                 btn.classList.remove('paused');
             } else {
                 music.pause();
+                musicPlaying = false;
                 btn.classList.add('paused');
             }
+        }
+
+        function startMusic() {
+            const music = document.getElementById('bg-music');
+            music.play().then(() => {
+                musicPlaying = true;
+            }).catch(error => {
+                musicPlaying = false;
+                console.warn('Musik tidak dapat diputar otomatis:', error);
+            });
         }
 
         function downloadQR() {
@@ -1243,12 +1308,11 @@
 
         // 3. Galeri Foto Prewedding & Lightbox
         const galleryPhotos = [
-            'https://images.unsplash.com/photo-1583939003579-730e3918a45a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-            'https://images.unsplash.com/photo-1519741497674-611481863552?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-            'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-            'https://images.unsplash.com/photo-1606800052052-a08af7148866?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-            'https://images.unsplash.com/photo-1532712938310-34cb3982ef74?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-            'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+            '../asset/foto%20pengantin/1.jpeg',
+            '../asset/foto%20pengantin/2.jpeg',
+            '../asset/foto%20pengantin/3.jpeg',
+            '../asset/foto%20pengantin/4.jpeg',
+            '../asset/foto%20pengantin/5.jpeg'
         ];
         let currentLightboxIndex = 0;
 
@@ -1311,6 +1375,7 @@
             const author = escapeHtml(wish.nama || wish.name || 'Tamu Undangan');
             const text = escapeHtml(wish.ucapan || wish.pesan || '');
             const time = escapeHtml(wish.waktu || wish.timestamp || 'Baru saja');
+            const attendance = escapeHtml(wish.kehadiran || wish.attendance || '');
             const initials = getInitials(author);
             const newClass = isNew ? 'new-item' : '';
 
@@ -1322,6 +1387,7 @@
                             <span class="wish-author">${author}</span>
                             <span class="wish-time"><i class="far fa-clock"></i> ${time}</span>
                         </div>
+                        ${attendance ? `<div style="font-size:0.78rem;color:var(--primary);margin-bottom:4px;"><i class="fas fa-calendar-check"></i> ${attendance}</div>` : ''}
                         <div class="wish-body">${text}</div>
                     </div>
                 </div>
@@ -1338,7 +1404,7 @@
                         { nama: 'Budi Pratama & Keluarga', ucapan: 'Barakallahu lakuma wa baraka alaika wa jamaa bainakuma fii khoir. Selamat menempuh hidup baru!', waktu: '17/10/2026 10:45:00' },
                         { nama: 'Siti Rahmah', ucapan: 'Selamat berbahagia untuk kedua mempelai, semoga senantiasa sakinah mawaddah warahmah hingga akhir hayat.', waktu: '17/10/2026 09:20:00' }
                     ];
-                    renderWishes(demoWishes);
+                    renderWishes(getStoredWishes().concat(demoWishes));
                     return;
                 }
 
@@ -1346,7 +1412,7 @@
                 const result = await response.json();
                 
                 if ((result.success || result.status === 'success') && Array.isArray(result.data)) {
-                    renderWishes(result.data);
+                    renderWishes(getStoredWishes().concat(result.data));
                 } else {
                     wishesList.innerHTML = `
                         <div class="empty-wishes">
@@ -1355,6 +1421,25 @@
                         </div>
                     `;
                     countBadge.textContent = '0 Ucapan';
+                }
+
+                function getStoredWishes() {
+                    try {
+                        return JSON.parse(localStorage.getItem('faridhotulArfinWishes') || '[]');
+                    } catch (error) {
+                        console.warn('Riwayat ucapan lokal tidak dapat dibaca:', error);
+                        return [];
+                    }
+                }
+
+                function storeWish(wish) {
+                    try {
+                        const wishes = getStoredWishes();
+                        wishes.unshift(wish);
+                        localStorage.setItem('faridhotulArfinWishes', JSON.stringify(wishes.slice(0, 100)));
+                    } catch (error) {
+                        console.warn('Riwayat ucapan lokal tidak dapat disimpan:', error);
+                    }
                 }
             } catch (err) {
                 console.warn('Gagal memuat ucapan:', err);
@@ -1398,6 +1483,8 @@
             
             const senderName = nameInput.value.trim() || 'Tamu Undangan';
             const text = textInput.value.trim();
+            const attendanceInput = document.querySelector('input[name="attendance"]:checked');
+            const attendance = attendanceInput ? attendanceInput.value : '';
 
             if (!text) {
                 alert('Silakan tuliskan ucapan atau doa Anda terlebih dahulu.');
@@ -1415,11 +1502,13 @@
                 nama: senderName,
                 ucapan: text,
                 waktu: dateStr,
+                kehadiran: attendance,
                 qr: qrParam || ''
             };
 
             try {
                 if (API_URL === 'YOUR_APPS_SCRIPT_URL_HERE') {
+                    storeWish(newWishObj);
                     appendWishToFeed(newWishObj);
                     showSavedWishUI(text);
                     textInput.value = '';
@@ -1427,7 +1516,7 @@
                     return;
                 }
 
-                let url = `${API_URL}?action=saveWish&pesan=${encodeURIComponent(text)}&nama=${encodeURIComponent(senderName)}`;
+                let url = `${API_URL}?action=saveWish&pesan=${encodeURIComponent(text)}&nama=${encodeURIComponent(senderName)}&kehadiran=${encodeURIComponent(attendance)}`;
                 if (qrParam) url += `&qr=${encodeURIComponent(qrParam)}`;
                 
                 const response = await fetch(url);
@@ -1435,6 +1524,7 @@
                 
                 if (result.success || result.status === 'success') {
                     const serverWish = result.data || newWishObj;
+                    storeWish(serverWish);
                     appendWishToFeed(serverWish);
                     showSavedWishUI(text);
                     textInput.value = '';
@@ -1445,6 +1535,7 @@
             } catch (error) {
                 console.error('Error submitting wish:', error);
                 // Fallback optimistis jika CORS/koneksi
+                storeWish(newWishObj);
                 appendWishToFeed(newWishObj);
                 showSavedWishUI(text);
                 textInput.value = '';
@@ -1529,13 +1620,13 @@
         // 6. Add to Calendar
         function addToCalendar(e) {
             e.preventDefault();
-            const eventTitle = "Pernikahan Jannah & Arifin.";
-            const location = "Function Room, Apartemen Casablanca, Jakarta Selatan";
-            const details = "Acara Akad dan Resepsi Pernikahan Jannah & Arifin.";
+            const eventTitle = "Pernikahan Faridhotul Jannah & Arfin Fatah Firman";
+            const location = "Masjid Jami Bintaro Jaya Sektor 1, Jakarta Selatan";
+            const details = "Akad dan resepsi pernikahan Faridhotul Jannah S.Pd & Arfin Fatah Firman.";
             
             // Format for Google Calendar
-            const startDate = "20261115T010000Z"; // 08:00 WIB in UTC (UTC+7) = 01:00 UTC
-            const endDate = "20261115T050000Z"; // 12:00 WIB in UTC = 05:00 UTC
+            const startDate = "20270101T020000Z"; // 09:00 WIB in UTC (UTC+7) = 02:00 UTC
+            const endDate = "20270101T050000Z"; // 12:00 WIB in UTC = 05:00 UTC
             
             const googleCalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(eventTitle)}&dates=${startDate}/${endDate}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(location)}`;
             window.open(googleCalUrl, '_blank');

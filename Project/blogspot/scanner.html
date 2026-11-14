@@ -104,13 +104,30 @@
             position: relative;
             width: 100%;
             overflow: hidden;
-            border-radius: 12px;
-            background: #000;
+            border-radius: 16px;
+            background: #111;
             margin-bottom: 1rem;
+            min-height: 260px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         #reader {
-            width: 100%;
+            width: 100% !important;
+            border: none !important;
+        }
+
+        #reader video {
+            width: 100% !important;
+            height: auto !important;
+            max-height: 380px !important;
+            object-fit: cover !important;
+            border-radius: 12px;
+        }
+
+        #reader img[alt="Info icon"] {
+            display: none !important;
         }
 
         .controls {
@@ -340,6 +357,7 @@
             font-weight: 500;
         }
         .status-hadir { background: #E8F5E9; color: var(--success); }
+        .status-sudah { background: #FFF3E0; color: #E65100; }
 
         .section-title {
             display: flex;
@@ -383,7 +401,8 @@
             
             <div class="form-group">
                 <select id="camera-select" class="input-control w-100" style="width: 100%;">
-                    <option value="">Pilih Kamera...</option>
+                    <option value="environment" selected>📷 Kamera Belakang (Auto Focus)</option>
+                    <option value="user">🤳 Kamera Depan</option>
                 </select>
             </div>
 
@@ -392,10 +411,13 @@
             </div>
 
             <div class="controls">
-                <button id="btn-start-scan" class="btn">Mulai Kamera</button>
-                <button id="btn-stop-scan" class="btn btn-outline hidden">Stop Kamera</button>
+                <button id="btn-start-scan" class="btn">📷 Mulai Kamera</button>
+                <button id="btn-stop-scan" class="btn btn-outline hidden">⏹️ Stop Kamera</button>
+                <button id="btn-toggle-torch" class="btn btn-outline hidden" onclick="toggleTorch()">💡 Flash</button>
+                <button id="btn-scan-file" class="btn btn-outline" type="button">🖼️ Upload Foto QR</button>
+                <input type="file" id="file-qr-input" accept="image/*" style="display:none;">
             </div>
-            <div id="scan-status" style="text-align: center; font-size: 0.85rem; color: var(--gray);">Kamera siap digunakan.</div>
+            <div id="scan-status" style="text-align: center; font-size: 0.85rem; color: var(--gray);">Kamera siap digunakan. Arahkan tepat ke QR Code.</div>
         </div>
 
         <!-- Manual Input Card -->
@@ -516,52 +538,124 @@
     let html5QrCode;
     let currentGuestQr = '';
     let autoDismissTimer;
+    let isTorchOn = false;
 
-    // Initialize Scanner
+    // Initialize Scanner with QR-only format & native barcode detector
     async function initScanner() {
-        html5QrCode = new Html5Qrcode("reader");
+        try {
+            html5QrCode = new Html5Qrcode("reader", {
+                formatsToSupport: [ Html5QrcodeSupportedFormats.QR_CODE ],
+                experimentalFeatures: {
+                    useBarCodeDetectorIfSupported: true
+                },
+                verbose: false
+            });
+        } catch (e) {
+            html5QrCode = new Html5Qrcode("reader");
+        }
         
         try {
             const devices = await Html5Qrcode.getCameras();
+            const select = document.getElementById('camera-select');
+            select.innerHTML = '<option value="environment" selected>📷 Kamera Belakang (Auto Focus)</option><option value="user">🤳 Kamera Depan</option>';
+            
             if (devices && devices.length) {
-                const select = document.getElementById('camera-select');
-                select.innerHTML = '';
-                devices.forEach(device => {
+                devices.forEach((device, index) => {
                     const option = document.createElement('option');
                     option.value = device.id;
-                    option.text = device.label || `Camera ${select.length + 1}`;
+                    option.text = device.label || `Kamera Spesifik ${index + 1}`;
                     select.appendChild(option);
                 });
-                // Prefer back camera if available
-                const backCamera = devices.find(d => d.label.toLowerCase().includes('back') || d.label.toLowerCase().includes('belakang'));
-                if (backCamera) select.value = backCamera.id;
             }
         } catch (err) {
             console.error("Camera access error:", err);
-            document.getElementById('scan-status').textContent = 'Tidak dapat mengakses kamera. Gunakan input manual.';
+            document.getElementById('scan-status').textContent = 'Kamera siap. Klik "Mulai Kamera" untuk mengaktifkan izin.';
         }
     }
 
     document.getElementById('btn-start-scan').addEventListener('click', startScanner);
     document.getElementById('btn-stop-scan').addEventListener('click', stopScanner);
 
-    function startScanner() {
-        if (!html5QrCode) return;
+    // Scan dari File / Foto Galeri
+    document.getElementById('btn-scan-file').addEventListener('click', () => {
+        document.getElementById('file-qr-input').click();
+    });
+
+    document.getElementById('file-qr-input').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        showLoader();
+        try {
+            if (!html5QrCode) {
+                html5QrCode = new Html5Qrcode("reader");
+            }
+            const decodedText = await html5QrCode.scanFile(file, true);
+            hideLoader();
+            console.log('Decoded from file:', decodedText);
+            const qrCode = extractQR(decodedText);
+            processQRCode(qrCode);
+        } catch (err) {
+            hideLoader();
+            alert('Tidak dapat mendeteksi QR Code dari gambar yang dipilih.\nPastikan gambar jelas, tidak buram, dan QR Code terlihat utuh.');
+        } finally {
+            e.target.value = '';
+        }
+    });
+
+    async function startScanner() {
+        if (!html5QrCode) {
+            html5QrCode = new Html5Qrcode("reader", {
+                formatsToSupport: [ Html5QrcodeSupportedFormats.QR_CODE ],
+                experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+            });
+        }
+
+        if (html5QrCode.isScanning) return;
         
-        const cameraId = document.getElementById('camera-select').value;
-        const config = { fps: 10, qrbox: { width: 250, height: 250 } };
-        
-        let cameraConfig = cameraId ? cameraId : { facingMode: "environment" };
+        const selectedCam = document.getElementById('camera-select').value;
+        let cameraConfig;
+        if (selectedCam === 'environment' || !selectedCam) {
+            cameraConfig = { facingMode: "environment" };
+        } else if (selectedCam === 'user') {
+            cameraConfig = { facingMode: "user" };
+        } else {
+            cameraConfig = selectedCam;
+        }
+
+        const config = {
+            fps: 15,
+            qrbox: function(viewfinderWidth, viewfinderHeight) {
+                const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+                const size = Math.floor(minEdge * 0.78);
+                return { width: size, height: size };
+            },
+            aspectRatio: 1.0
+        };
+
+        document.getElementById('scan-status').textContent = 'Memulai kamera... Izinkan akses kamera di browser.';
 
         html5QrCode.start(cameraConfig, config, onScanSuccess, onScanFailure)
             .then(() => {
                 document.getElementById('btn-start-scan').classList.add('hidden');
                 document.getElementById('btn-stop-scan').classList.remove('hidden');
-                document.getElementById('scan-status').textContent = 'Memindai... Arahkan ke QR Code';
+                document.getElementById('scan-status').innerHTML = '<span style="color:var(--success); font-weight:600;">● Kamera Aktif</span> — Posisikan QR Code di tengah kotak';
+                checkTorch();
             })
             .catch(err => {
-                console.error(err);
-                alert('Gagal memulai kamera: ' + err);
+                console.warn("Direct start failed, retrying with environment fallback:", err);
+                // Fallback attempt
+                html5QrCode.start({ facingMode: "environment" }, config, onScanSuccess, onScanFailure)
+                    .then(() => {
+                        document.getElementById('btn-start-scan').classList.add('hidden');
+                        document.getElementById('btn-stop-scan').classList.remove('hidden');
+                        document.getElementById('scan-status').innerHTML = '<span style="color:var(--success); font-weight:600;">● Kamera Aktif</span> — Posisikan QR Code di tengah kotak';
+                        checkTorch();
+                    })
+                    .catch(finalErr => {
+                        console.error("Camera completely failed:", finalErr);
+                        alert('Gagal mengakses kamera:\n' + finalErr.message + '\n\nTips:\n1. Pastikan Anda membuka halaman via HTTPS.\n2. Izinkan izin kamera (Camera Permission) di browser.\n3. Jika kamera bermasalah, gunakan tombol "Upload Foto QR" atau input manual.');
+                        document.getElementById('scan-status').textContent = 'Kamera tidak aktif. Gunakan upload foto atau input manual.';
+                    });
             });
     }
 
@@ -570,22 +664,87 @@
             html5QrCode.stop().then(() => {
                 document.getElementById('btn-start-scan').classList.remove('hidden');
                 document.getElementById('btn-stop-scan').classList.add('hidden');
+                document.getElementById('btn-toggle-torch').classList.add('hidden');
                 document.getElementById('scan-status').textContent = 'Kamera dihentikan.';
+                isTorchOn = false;
             });
         }
     }
 
-    function extractQR(scannedText) {
-        // If it's a URL, try to extract 'qr' parameter
+    async function toggleTorch() {
+        if (!html5QrCode || !html5QrCode.isScanning) return;
         try {
-            if (scannedText.startsWith('http')) {
-                const url = new URL(scannedText);
-                const qrParam = url.searchParams.get('qr');
-                if (qrParam) return qrParam;
+            isTorchOn = !isTorchOn;
+            await html5QrCode.applyVideoConstraints({
+                advanced: [{ torch: isTorchOn }]
+            });
+            document.getElementById('btn-toggle-torch').textContent = isTorchOn ? '⚡ Matikan Flash' : '💡 Flash';
+        } catch (e) {
+            console.log('Flash/Torch tidak didukung di perangkat ini:', e);
+        }
+    }
+
+    function checkTorch() {
+        try {
+            const capabilities = html5QrCode.getRunningTrackCapabilities();
+            if (capabilities && capabilities.torch) {
+                document.getElementById('btn-toggle-torch').classList.remove('hidden');
+                document.getElementById('btn-toggle-torch').textContent = '💡 Flash';
+            } else {
+                document.getElementById('btn-toggle-torch').classList.add('hidden');
             }
+        } catch (e) {
+            document.getElementById('btn-toggle-torch').classList.add('hidden');
+        }
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function extractQR(scannedText) {
+        if (!scannedText) return '';
+        scannedText = scannedText.trim();
+        console.log('Raw scanned QR text:', scannedText);
+
+        // 1. Ekstrak pola WD-XXXXXXXX jika ada di string/URL
+        const wdMatch = scannedText.match(/WD-[A-Za-z0-9]+/i);
+        if (wdMatch) {
+            console.log('Extracted WD pattern:', wdMatch[0].toUpperCase());
+            return wdMatch[0].toUpperCase();
+        }
+
+        // 2. Ekstrak nilai parameter ?qr=... atau &qr=...
+        const paramMatch = scannedText.match(/[?&]qr=([^&#\s]+)/i);
+        if (paramMatch && paramMatch[1]) {
+            try {
+                const decoded = decodeURIComponent(paramMatch[1]).trim().toUpperCase();
+                console.log('Extracted qr param:', decoded);
+                return decoded;
+            } catch (e) {
+                return paramMatch[1].trim().toUpperCase();
+            }
+        }
+
+        // 3. Coba parsing sebagai URL
+        try {
+            let urlStr = scannedText;
+            if (!urlStr.startsWith('http://') && !urlStr.startsWith('https://')) {
+                urlStr = 'https://' + urlStr;
+            }
+            const urlObj = new URL(urlStr);
+            const qrVal = urlObj.searchParams.get('qr');
+            if (qrVal) return qrVal.trim().toUpperCase();
         } catch (e) {}
-        // Fallback: use raw text, trim it
-        return scannedText.trim();
+
+        // 4. Default: kembalikan apa adanya (uppercase & trim)
+        return scannedText.toUpperCase();
     }
 
     function onScanSuccess(decodedText, decodedResult) {
@@ -594,6 +753,7 @@
         vibrate(50);
         
         const qrCode = extractQR(decodedText);
+        console.log('Final QR code to process:', qrCode);
         processQRCode(qrCode);
     }
 
@@ -603,8 +763,17 @@
 
     // Manual Entry
     document.getElementById('btn-manual-qr').addEventListener('click', () => {
-        const qr = document.getElementById('manual-qr').value.trim();
+        const raw = document.getElementById('manual-qr').value.trim();
+        const qr = extractQR(raw);
         if (qr) processQRCode(qr);
+    });
+
+    document.getElementById('manual-qr').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            const raw = document.getElementById('manual-qr').value.trim();
+            const qr = extractQR(raw);
+            if (qr) processQRCode(qr);
+        }
     });
 
     // API & Processing
@@ -612,29 +781,31 @@
     function hideLoader() { document.getElementById('loader').style.display = 'none'; }
 
     async function processQRCode(qrCode) {
+        if (!qrCode) return;
         currentGuestQr = qrCode;
         showLoader();
         
         try {
-            // First check status
+            console.log('Sending checkIn request for QR:', qrCode);
             const response = await fetch(`${API_URL}?action=checkIn&qr=${encodeURIComponent(qrCode)}`, {
                 method: 'GET',
                 mode: 'cors'
             });
             const data = await response.json();
+            console.log('Check-in response:', data);
             
             hideLoader();
-            showResultCard(data);
+            showResultCard(data, qrCode);
 
         } catch (err) {
             hideLoader();
             console.error('API Error:', err);
-            alert('Terjadi kesalahan jaringan. Coba lagi.');
+            alert('Terjadi kesalahan jaringan saat menghubungkan ke server Apps Script: ' + err.message);
             if (html5QrCode && html5QrCode.isScanning) html5QrCode.resume();
         }
     }
 
-    function showResultCard(data) {
+    function showResultCard(data, scannedQr) {
         const overlay = document.getElementById('result-overlay');
         const icon = document.getElementById('result-icon');
         const resFound = document.getElementById('result-found');
@@ -650,35 +821,43 @@
         clearTimeout(autoDismissTimer);
 
         if (data.status === 'success' || data.success === true) {
-            // Found
-            const g = data.data || {};
-            const guestName = g.nama || g.name || '-';
-            const guestQr = g.qr || g.qrCode || '-';
-            const guestPax = g.jumlah || g.pax || 1;
-            const guestTime = g.waktuHadir || g.checkInTime || g.timestamp || '-';
-            const isAlreadyCheckedIn = (data.message && data.message.toLowerCase().includes('sudah')) || (g.status && g.status.toLowerCase() === 'hadir');
+            // Found Guest
+            const g = data.data || data.guest || {};
+            const guestName = g.nama || g.name || g.namaLengkap || 'Tamu Undangan';
+            const guestQr = g.qr || g.qrCode || scannedQr || currentGuestQr;
+            const guestPax = g.jumlah || g.jumlahTamu || g.pax || 1;
+            const guestTime = g.waktuHadir || g.checkInTime || g.timestamp || new Date().toLocaleTimeString('id-ID');
+            
+            // Periksa apakah tamu SUDAH pernah hadir sebelumnya
+            // JANGAN cek g.status === 'Hadir' karena status tamu baru saja diubah jadi 'Hadir'
+            const isAlreadyCheckedIn = (data.alreadyCheckedIn === true) || 
+                                       (data.message && data.message.toLowerCase().includes('sudah'));
 
             resFound.classList.remove('hidden');
             document.getElementById('res-name').textContent = guestName;
             document.getElementById('res-qr').textContent = guestQr;
             document.getElementById('res-pax').textContent = `${guestPax} Orang`;
             
-            // Check if already checked in
             if (isAlreadyCheckedIn) {
-                // Already checked in
+                // Tamu sudah pernah check-in sebelumnya
                 icon.className = 'result-icon icon-warning';
                 icon.textContent = '!';
                 playSound('error');
                 vibrate([100, 50, 100]);
                 
-                document.getElementById('res-status-msg').textContent = 'Tamu Sudah Hadir!';
+                document.getElementById('res-status-msg').textContent = 'Tamu Sudah Hadir Sebelumnya!';
                 document.getElementById('res-status-msg').className = 'status-msg msg-warning';
-                document.getElementById('res-status').textContent = 'Hadir';
+                document.getElementById('res-status').textContent = 'Sudah Hadir';
                 document.getElementById('res-time-row').classList.remove('hidden');
                 document.getElementById('res-time').textContent = guestTime;
                 
+                // Catat ke riwayat
+                addToHistory(guestName, new Date().toLocaleTimeString('id-ID'), guestQr, 'Sudah Hadir');
+                refreshStats();
+                
                 autoDismissTimer = setTimeout(closeResult, 5000);
             } else {
+                // Check-in baru sukses!
                 icon.className = 'result-icon icon-success';
                 icon.textContent = '✓';
                 playSound('success');
@@ -687,9 +866,11 @@
                 document.getElementById('res-status-msg').textContent = 'Berhasil Check-in!';
                 document.getElementById('res-status-msg').className = 'status-msg msg-success';
                 document.getElementById('res-status').textContent = 'Hadir';
+                document.getElementById('res-time-row').classList.remove('hidden');
+                document.getElementById('res-time').textContent = guestTime;
                 
-                // Add to history
-                addToHistory(guestName, new Date().toLocaleTimeString('id-ID'), guestQr);
+                // Catat ke riwayat
+                addToHistory(guestName, new Date().toLocaleTimeString('id-ID'), guestQr, 'Hadir');
                 refreshStats();
                 
                 autoDismissTimer = setTimeout(closeResult, 4000);
@@ -699,7 +880,7 @@
             resError.classList.remove('hidden');
             icon.className = 'result-icon icon-error';
             icon.textContent = '✗';
-            document.getElementById('error-message').textContent = data.message || 'QR Code tidak ditemukan!';
+            document.getElementById('error-message').textContent = data.message || `Kode QR "${scannedQr || ''}" tidak ditemukan!`;
             playSound('error');
             vibrate([100, 50, 100]);
             
@@ -733,11 +914,16 @@
     }
 
     function loadHistory() {
-        const history = JSON.parse(localStorage.getItem('guestHistory') || '[]');
+        let history = [];
+        try {
+            history = JSON.parse(localStorage.getItem('guestHistory') || '[]');
+        } catch (e) {
+            history = [];
+        }
         const list = document.getElementById('history-list');
         list.innerHTML = '';
         
-        if (history.length === 0) {
+        if (!Array.isArray(history) || history.length === 0) {
             list.innerHTML = '<li style="text-align: center; color: var(--gray); font-size: 0.9rem; padding: 1rem;">Belum ada riwayat scan.</li>';
             return;
         }
@@ -745,22 +931,43 @@
         history.forEach(item => {
             const li = document.createElement('li');
             li.className = 'history-item';
+            const isSudah = item.status && item.status.includes('Sudah');
+            const statusClass = isSudah ? 'status-sudah' : 'status-hadir';
+            const statusText = isSudah ? 'Sudah Hadir' : 'Hadir';
+            
             li.innerHTML = `
                 <div class="history-info">
-                    <h4>${item.name}</h4>
-                    <p>${item.qr} • ${item.time}</p>
+                    <h4>${escapeHtml(item.name || 'Tamu')}</h4>
+                    <p>${escapeHtml(item.qr || '-')} • ${escapeHtml(item.time || '-')}</p>
                 </div>
-                <div class="history-status status-hadir">Hadir</div>
+                <div class="history-status ${statusClass}">${statusText}</div>
             `;
             list.appendChild(li);
         });
     }
 
-    function addToHistory(name, time, qr) {
-        let history = JSON.parse(localStorage.getItem('guestHistory') || '[]');
-        history.unshift({ name, time, qr });
-        if (history.length > 20) history.pop();
-        localStorage.setItem('guestHistory', JSON.stringify(history));
+    function addToHistory(name, time, qr, status = 'Hadir') {
+        let history = [];
+        try {
+            history = JSON.parse(localStorage.getItem('guestHistory') || '[]');
+        } catch (e) {
+            history = [];
+        }
+        
+        // Cek debounce: jangan dobel entri jika QR sama dalam 3 detik terakhir
+        if (history.length > 0 && history[0].qr === qr && (Date.now() - (history[0].ts || 0) < 3000)) {
+            return;
+        }
+
+        history.unshift({ name, time, qr, status, ts: Date.now() });
+        if (history.length > 50) history.pop();
+        
+        try {
+            localStorage.setItem('guestHistory', JSON.stringify(history));
+        } catch (e) {
+            console.error('Gagal menyimpan ke localStorage:', e);
+        }
+        
         loadHistory();
     }
 
