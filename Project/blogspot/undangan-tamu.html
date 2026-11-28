@@ -884,8 +884,8 @@
         <section class="cover-section" id="cover">
             <h2 class="bismillah script-font">Bismillahirrahmanirrahim</h2>
             <p class="the-wedding">The Wedding Of</p>
-            <h1 class="couple-names script-font">Faridhotul & Arfin</h1>
-            <p class="date">01 Januari 2027</p>
+            <h1 class="couple-names script-font">Jannah & Arfin</h1>
+            <p class="date">20 Desember 2026</p>
             
             <div class="guest-info">
                 <p>Kepada Yth. Bapak/Ibu/Saudara/i</p>
@@ -915,7 +915,7 @@
 
                 <div class="person-card">
                     <h3 class="person-name script-font">Arfin Fatah Firman</h3>
-                    <p class="parent-info">Putra pertama dari<br>Bapak Drs. H. Arnaz Ferial Dirman (Alm) & Ibu Hj. Popi Sofianti, S.Sos.</p>
+                    <p class="parent-info">Putra pertama dari<br>Bapak Arnaz Ferial Firman & Ibu Hj. Popi Sofianti, S.Sos.</p>
                 </div>
             </section>
 
@@ -926,7 +926,7 @@
                 <div class="event-card">
                     <h3 class="event-title script-font">Akad Nikah</h3>
                     <div class="event-detail">
-                        <i class="far fa-calendar-alt"></i> Jumat, 01 Januari 2027
+                        <i class="far fa-calendar-alt"></i> Minggu, 20 Desember 2026
                     </div>
                     <div class="event-detail">
                         <i class="far fa-clock"></i> 09:00 WIB
@@ -939,7 +939,7 @@
                 <div class="event-card">
                     <h3 class="event-title script-font">Resepsi</h3>
                     <div class="event-detail">
-                        <i class="far fa-calendar-alt"></i> Jumat, 01 Januari 2027
+                        <i class="far fa-calendar-alt"></i> Minggu, 20 Desember 2026
                     </div>
                     <div class="event-detail">
                         <i class="far fa-clock"></i> 09:00 WIB - selesai
@@ -1152,7 +1152,7 @@
     <script>
         // Configuration
         const API_URL = 'https://script.google.com/macros/s/AKfycbzOaN2lNR_Qi6KXYpH-8O0TgER9iU0rWzClSFkh1LLmfrp535mI8ONPJWQ5yvxKxqXu/exec'; // GANTI DENGAN URL WEB APP GAS
-        const WEDDING_DATE = new Date('Jan 01, 2027 09:00:00').getTime();
+        const WEDDING_DATE = new Date('Dec 20, 2026 09:00:00').getTime();
         let musicPlaying = false;
         
         let currentGuest = null;
@@ -1625,8 +1625,8 @@
             const details = "Akad dan resepsi pernikahan Faridhotul Jannah S.Pd & Arfin Fatah Firman.";
             
             // Format for Google Calendar
-            const startDate = "20270101T020000Z"; // 09:00 WIB in UTC (UTC+7) = 02:00 UTC
-            const endDate = "20270101T050000Z"; // 12:00 WIB in UTC = 05:00 UTC
+            const startDate = "20261220T020000Z"; // 09:00 WIB in UTC (UTC+7) = 02:00 UTC
+            const endDate = "20261220T050000Z"; // 12:00 WIB in UTC = 05:00 UTC
             
             const googleCalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(eventTitle)}&dates=${startDate}/${endDate}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(location)}`;
             window.open(googleCalUrl, '_blank');
