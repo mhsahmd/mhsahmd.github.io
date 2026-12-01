@@ -757,9 +757,9 @@
      */
     const API_URL = 'https://script.google.com/macros/s/AKfycbzOaN2lNR_Qi6KXYpH-8O0TgER9iU0rWzClSFkh1LLmfrp535mI8ONPJWQ5yvxKxqXu/exec'; // Ganti dengan URL Web App Apps Script
     const UNDANGAN_URL = 'https://mhsahmd.github.io/Project/undangan-tamu.html'; // Ganti dengan URL halaman depan (Buku Tamu / Scan)
-    const WEDDING_TITLE = 'Pernikahan Jannah & Afrin';
+    const WEDDING_TITLE = 'Pernikahan Jannah & Arfin';
     const WEDDING_DATE = 'Minggu, 20 Desember 2026';
-    const WEDDING_VENUE = 'Function Room, Apartemen Casablanca, Jakarta Selatan';
+    const WEDDING_VENUE = 'Masjid Jami Bintaro Jaya Sektor 1, Jakarta Selatan';
 
     // Global State
     let guestsData = [];
@@ -1152,18 +1152,20 @@
 
 Kepada Yth. ${nama}
 
-Dengan memohon rahmat dan ridho Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami.
+Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami:
 
-*${WEDDING_TITLE}*
+*Jannah & Arfin*
 Tanggal: ${WEDDING_DATE}
 Tempat: ${WEDDING_VENUE}
 
-Silakan buka undangan digital Anda di:
+Informasi mengenai detail acara, lokasi, dan waktu lebih lengkap dapat diakses pada tautan undangan berikut:
 ${linkUndangan}
+
+Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu berkenan untuk hadir dan memberikan doa restu.
 
 Mohon tunjukkan QR Code pada undangan saat hadir di acara.
 
-Terima kasih atas doa dan kehadirannya. 🙏`;
+Terima kasih. 🙏`;
 
         const encodedMessage = encodeURIComponent(message);
         
