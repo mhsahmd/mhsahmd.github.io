@@ -1049,7 +1049,7 @@
                     <img id="lightboxImg" src="" alt="Foto Prewedding Preview">
                     <div class="lightbox-nav">
                         <button class="lightbox-btn" onclick="prevLightbox()" title="Sebelumnya"><i class="fas fa-chevron-left"></i></button>
-                        <span id="lightboxCounter">1 / 6</span>
+                        <span id="lightboxCounter">1 / 5</span>
                         <button class="lightbox-btn" onclick="nextLightbox()" title="Berikutnya"><i class="fas fa-chevron-right"></i></button>
                     </div>
                 </div>
@@ -1138,7 +1138,7 @@
     <script>
         // Configuration
         const API_URL = 'https://script.google.com/macros/s/AKfycbzOaN2lNR_Qi6KXYpH-8O0TgER9iU0rWzClSFkh1LLmfrp535mI8ONPJWQ5yvxKxqXu/exec'; // GANTI DENGAN URL WEB APP GAS
-        const WEDDING_DATE = new Date('Dec 20, 2026 08:00:00').getTime();
+        const WEDDING_DATE = new Date('2026-12-20T08:00:00+07:00').getTime();
         let musicPlaying = false;
         
         let currentGuest = null;
@@ -1167,13 +1167,12 @@
             }
 
             try {
-                // Fetch from API
-                const response = await fetch(`${API_URL}?action=getGuest&qr=${qrParam}`);
-                
                 if (API_URL === 'YOUR_APPS_SCRIPT_URL_HERE') {
-                    throw new Error('API URL not set');
+                    throw new Error('URL Apps Script belum dikonfigurasi.');
                 }
 
+                const response = await fetch(`${API_URL}?action=getGuest&qr=${encodeURIComponent(qrParam)}`);
+                if (!response.ok) throw new Error('HTTP error ' + response.status);
                 const result = await response.json();
                 const guestData = result.data || result.guest;
                 
@@ -1181,22 +1180,11 @@
                     currentGuest = guestData;
                     setupGuestUI(currentGuest);
                 } else {
-                    showGenericGuest();
+                    showGuestError();
                 }
             } catch (error) {
                 console.warn('Error loading guest data:', error);
-                if (qrParam) {
-                    setupGuestUI({
-                        namaLengkap: 'Tamu Spesial',
-                        nama: 'Tamu Spesial',
-                        jumlahTamu: 2,
-                        jumlah: 2,
-                        kategori: 'Reguler',
-                        pesan: ''
-                    });
-                } else {
-                    showGenericGuest();
-                }
+                showGuestError();
             }
         }
 
@@ -1245,6 +1233,14 @@
             document.getElementById('wishName').value = 'Tamu Undangan';
         }
 
+        function showGuestError() {
+            const nameCoverEl = document.getElementById('guest-name-cover');
+            nameCoverEl.classList.remove('skeleton', 'skeleton-text');
+            nameCoverEl.textContent = 'Undangan tidak dapat dimuat. Periksa kode QR atau koneksi.';
+            document.getElementById('qr-section').style.display = 'none';
+            document.getElementById('wishName').value = '';
+        }
+
         // 2. UI Actions
         function openInvitation() {
             document.getElementById('cover').style.display = 'none';
@@ -1284,7 +1280,7 @@
             const canvas = document.querySelector('#qrcode canvas');
             if (canvas) {
                 const link = document.createElement('a');
-                link.download = 'QR_Undangan_Ahmad_Fatimah.png';
+                link.download = 'QR_Undangan_Jannah_Arfin.png';
                 link.href = canvas.toDataURL();
                 link.click();
             } else {
@@ -1380,6 +1376,44 @@
             `;
         }
 
+        function getStoredWishes() {
+            try {
+                const stored = JSON.parse(localStorage.getItem('faridhotulArfinWishes') || '[]');
+                return Array.isArray(stored) ? stored : [];
+            } catch (error) {
+                console.warn('Riwayat ucapan lokal tidak dapat dibaca:', error);
+                return [];
+            }
+        }
+
+        function storeWish(wish) {
+            try {
+                const wishes = getStoredWishes();
+                wishes.unshift(wish);
+                localStorage.setItem('faridhotulArfinWishes', JSON.stringify(wishes.slice(0, 100)));
+            } catch (error) {
+                console.warn('Riwayat ucapan lokal tidak dapat disimpan:', error);
+            }
+        }
+
+        function mergeWishes(localWishes, serverWishes) {
+            const merged = [];
+            const seen = new Set();
+            [...localWishes, ...serverWishes].forEach(wish => {
+                const key = [
+                    wish.qr || wish.qrCode || '',
+                    wish.nama || wish.name || '',
+                    wish.ucapan || wish.pesan || '',
+                    wish.waktu || wish.timestamp || ''
+                ].join('|');
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    merged.push(wish);
+                }
+            });
+            return merged;
+        }
+
         async function loadWishes() {
             const wishesList = document.getElementById('wishesList');
             const countBadge = document.getElementById('wishesCount');
@@ -1390,15 +1424,16 @@
                         { nama: 'Budi Pratama & Keluarga', ucapan: 'Barakallahu lakuma wa baraka alaika wa jamaa bainakuma fii khoir. Selamat menempuh hidup baru!', waktu: '17/10/2026 10:45:00' },
                         { nama: 'Siti Rahmah', ucapan: 'Selamat berbahagia untuk kedua mempelai, semoga senantiasa sakinah mawaddah warahmah hingga akhir hayat.', waktu: '17/10/2026 09:20:00' }
                     ];
-                    renderWishes(getStoredWishes().concat(demoWishes));
+                    renderWishes(mergeWishes(getStoredWishes(), demoWishes));
                     return;
                 }
 
                 const response = await fetch(`${API_URL}?action=getWishes`);
+                if (!response.ok) throw new Error('HTTP error ' + response.status);
                 const result = await response.json();
                 
                 if ((result.success || result.status === 'success') && Array.isArray(result.data)) {
-                    renderWishes(getStoredWishes().concat(result.data));
+                    renderWishes(mergeWishes(getStoredWishes(), result.data));
                 } else {
                     wishesList.innerHTML = `
                         <div class="empty-wishes">
@@ -1409,24 +1444,6 @@
                     countBadge.textContent = '0 Ucapan';
                 }
 
-                function getStoredWishes() {
-                    try {
-                        return JSON.parse(localStorage.getItem('faridhotulArfinWishes') || '[]');
-                    } catch (error) {
-                        console.warn('Riwayat ucapan lokal tidak dapat dibaca:', error);
-                        return [];
-                    }
-                }
-
-                function storeWish(wish) {
-                    try {
-                        const wishes = getStoredWishes();
-                        wishes.unshift(wish);
-                        localStorage.setItem('faridhotulArfinWishes', JSON.stringify(wishes.slice(0, 100)));
-                    } catch (error) {
-                        console.warn('Riwayat ucapan lokal tidak dapat disimpan:', error);
-                    }
-                }
             } catch (err) {
                 console.warn('Gagal memuat ucapan:', err);
                 wishesList.innerHTML = `
@@ -1502,10 +1519,17 @@
                     return;
                 }
 
-                let url = `${API_URL}?action=saveWish&pesan=${encodeURIComponent(text)}&nama=${encodeURIComponent(senderName)}&kehadiran=${encodeURIComponent(attendance)}`;
-                if (qrParam) url += `&qr=${encodeURIComponent(qrParam)}`;
-                
-                const response = await fetch(url);
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        action: 'saveWish',
+                        pesan: text,
+                        nama: senderName,
+                        kehadiran: attendance,
+                        qr: qrParam || ''
+                    })
+                });
+                if (!response.ok) throw new Error('HTTP error ' + response.status);
                 const result = await response.json();
                 
                 if (result.success || result.status === 'success') {
@@ -1520,12 +1544,7 @@
                 }
             } catch (error) {
                 console.error('Error submitting wish:', error);
-                // Fallback optimistis jika CORS/koneksi
-                storeWish(newWishObj);
-                appendWishToFeed(newWishObj);
-                showSavedWishUI(text);
-                textInput.value = '';
-                alert('Ucapan Anda telah dicatat!');
+                alert('Ucapan belum berhasil dikirim. Periksa koneksi internet dan coba lagi.');
             } finally {
                 btn.innerHTML = originalText;
                 btn.disabled = false;

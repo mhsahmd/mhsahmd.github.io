@@ -500,10 +500,11 @@
     document.getElementById('wedding-title').textContent = WEDDING_TITLE;
     
     // Audio Context for beeps
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    let audioCtx = new AudioContext();
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = AudioContextClass ? new AudioContextClass() : null;
 
     function playSound(type) {
+        if (!audioCtx) return;
         if (audioCtx.state === 'suspended') audioCtx.resume();
         const oscillator = audioCtx.createOscillator();
         const gainNode = audioCtx.createGain();
@@ -539,6 +540,7 @@
     let currentGuestQr = '';
     let autoDismissTimer;
     let isTorchOn = false;
+    let isProcessing = false;
 
     // Initialize Scanner with QR-only format & native barcode detector
     async function initScanner() {
@@ -781,17 +783,24 @@
     function hideLoader() { document.getElementById('loader').style.display = 'none'; }
 
     async function processQRCode(qrCode) {
-        if (!qrCode) return;
+        if (!qrCode || isProcessing) return;
+        isProcessing = true;
         currentGuestQr = qrCode;
         showLoader();
         
         try {
             console.log('Sending checkIn request for QR:', qrCode);
-            const response = await fetch(`${API_URL}?action=checkIn&qr=${encodeURIComponent(qrCode)}`, {
-                method: 'GET',
-                mode: 'cors'
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                body: JSON.stringify({ action: 'checkIn', qr: qrCode })
             });
-            const data = await response.json();
+            if (!response.ok) throw new Error('HTTP error ' + response.status);
+            let data = await response.json();
+            if (data.message === 'Action POST tidak valid: checkIn') {
+                const legacyResponse = await fetch(`${API_URL}?action=checkIn&qr=${encodeURIComponent(qrCode)}`);
+                if (!legacyResponse.ok) throw new Error('HTTP error ' + legacyResponse.status);
+                data = await legacyResponse.json();
+            }
             console.log('Check-in response:', data);
             
             hideLoader();
@@ -802,6 +811,8 @@
             console.error('API Error:', err);
             alert('Terjadi kesalahan jaringan saat menghubungkan ke server Apps Script: ' + err.message);
             if (html5QrCode && html5QrCode.isScanning) html5QrCode.resume();
+        } finally {
+            isProcessing = false;
         }
     }
 
@@ -979,14 +990,14 @@
     });
 
     // Boot
-    window.onload = () => {
+    window.addEventListener('load', () => {
         initScanner();
         loadHistory();
         if(API_URL !== 'YOUR_APPS_SCRIPT_URL_HERE') {
             refreshStats();
             setInterval(refreshStats, 15000); // Auto refresh stats
         }
-    };
+    });
 
 </script>
 </body>

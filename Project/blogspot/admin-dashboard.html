@@ -606,9 +606,9 @@
 
         <!-- Navigation -->
         <nav class="admin-nav">
-            <button class="nav-tab active" onclick="switchTab('dashboard')">📊 Dashboard</button>
-            <button class="nav-tab" onclick="switchTab('tamu')">👥 Daftar Tamu</button>
-            <button class="nav-tab" onclick="switchTab('tambah')">➕ Tambah Tamu</button>
+            <button class="nav-tab active" onclick="switchTab('dashboard', event)">📊 Dashboard</button>
+            <button class="nav-tab" onclick="switchTab('tamu', event)">👥 Daftar Tamu</button>
+            <button class="nav-tab" onclick="switchTab('tambah', event)">➕ Tambah Tamu</button>
         </nav>
 
         <!-- Tab: Dashboard -->
@@ -756,7 +756,7 @@
      * CONFIGURATION
      */
     const API_URL = 'https://script.google.com/macros/s/AKfycbzOaN2lNR_Qi6KXYpH-8O0TgER9iU0rWzClSFkh1LLmfrp535mI8ONPJWQ5yvxKxqXu/exec'; // Ganti dengan URL Web App Apps Script
-    const UNDANGAN_URL = 'https://mhsahmd.github.io/Project/undangan-tamu.html'; // Ganti dengan URL halaman depan (Buku Tamu / Scan)
+    const UNDANGAN_URL = 'https://mhsahmd.github.io/Project/blogspot/undangan-tamu.html'; // Ganti dengan URL halaman undangan
     const WEDDING_TITLE = 'Pernikahan Jannah & Arfin';
     const WEDDING_DATE = 'Minggu, 20 Desember 2026';
     const WEDDING_VENUE = 'Masjid Jami Bintaro Jaya Sektor 1, Jakarta Selatan';
@@ -800,7 +800,7 @@
     /**
      * TAB MANAGEMENT
      */
-    function switchTab(tabId) {
+    function switchTab(tabId, event) {
         // Update Buttons
         document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.remove('active'));
         event.currentTarget.classList.add('active');
@@ -861,9 +861,9 @@
         let tamuTotal = 0;
 
         guestsData.forEach(guest => {
+            tamuTotal += parseInt(guest.jumlah || guest.pax) || 1;
             if (guest.status && guest.status.toLowerCase() === 'hadir') {
                 hadir++;
-                tamuTotal += parseInt(guest.jumlah || guest.pax) || 1;
             } else {
                 belum++;
             }
@@ -890,8 +890,8 @@
             if (currentFilter === 'belum' && guest.status && guest.status.toLowerCase() === 'hadir') return false;
             
             // Apply Search Filter
-            const guestName = (guest.nama || guest.name || '').toLowerCase();
-            const guestPhone = (guest.no_hp || guest.nohp || '').toLowerCase();
+            const guestName = String(guest.nama || guest.name || '').toLowerCase();
+            const guestPhone = String(guest.no_hp || guest.nohp || '').toLowerCase();
             return guestName.includes(searchTerm) || guestPhone.includes(searchTerm);
         });
 
@@ -1170,7 +1170,7 @@ Terima kasih. 🙏`;
         const encodedMessage = encodeURIComponent(message);
         
         // If phone number exists, try to send directly
-        const guestPhone = currentGuestForModal.no_hp || currentGuestForModal.nohp || '';
+        const guestPhone = String(currentGuestForModal.no_hp || currentGuestForModal.nohp || '');
         let waUrl = `https://wa.me/?text=${encodedMessage}`;
         if (guestPhone) {
             // Clean phone number (replace leading 0 with 62)
